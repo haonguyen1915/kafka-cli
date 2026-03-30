@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "kafka-cli"
-version = "0.1.0"
+version = "0.1.1"
 description = "CLI tool for managing Apache Kafka clusters"
 authors = ["Hao Nguyen"]
 license = "GPL-3.0-or-later"
