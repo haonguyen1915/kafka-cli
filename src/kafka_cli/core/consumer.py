@@ -30,8 +30,14 @@ class ConsumerService:
         limit: int | None = None,
         timeout: int = 5,
         follow: bool = False,
+        raw_values: bool = False,
     ) -> Generator[ConsumedMessage, None, None]:
-        """Consume messages as a generator."""
+        """Consume messages as a generator.
+
+        Args:
+            raw_values: If True, store raw bytes in value (latin-1 encoded)
+                        to preserve binary data for Avro deserialization.
+        """
         consumer = self._factory.create_consumer(
             group_id=self._group_id,
             **{
@@ -90,12 +96,18 @@ class ConsumerService:
                 if ts_value and ts_value > 0:
                     timestamp = datetime.fromtimestamp(ts_value / 1000, tz=timezone.utc)
 
+                # Decode value: raw_values preserves binary via latin-1 (lossless for bytes)
+                if raw_values:
+                    value_str = msg.value().decode("latin-1") if msg.value() else None
+                else:
+                    value_str = msg.value().decode("utf-8", errors="replace") if msg.value() else None
+
                 yield ConsumedMessage(
                     topic=msg.topic(),
                     partition=msg.partition(),
                     offset=msg.offset(),
                     key=msg.key().decode("utf-8", errors="replace") if msg.key() else None,
-                    value=msg.value().decode("utf-8", errors="replace") if msg.value() else None,
+                    value=value_str,
                     headers=headers,
                     timestamp=timestamp,
                 )

@@ -13,6 +13,15 @@ from kafka_cli.ui import console, error, info, success, warning
 app = typer.Typer(no_args_is_help=True)
 
 
+def _record(cmd: str) -> None:
+    """Record resolved command to history (best-effort)."""
+    try:
+        from kafka_cli.core.history import replace_last_command
+        replace_last_command(cmd)
+    except Exception:
+        pass
+
+
 def _get_factory(org: str | None, cluster: str | None) -> KafkaClientFactory:
     try:
         return KafkaClientFactory(org_override=org, cluster_override=cluster)
@@ -132,6 +141,8 @@ def group_describe(
     if group_id is None:
         group_id = _select_group(factory)
 
+    _record(f"kafka group describe {group_id}")
+
     try:
         admin = KafkaAdminService(factory)
         group = admin.describe_group(group_id)
@@ -159,6 +170,8 @@ def group_delete(
 
     if group_id is None:
         group_id = _select_group(factory)
+
+    _record(f"kafka group delete {group_id}")
 
     if not yes:
         warning(f"This will permanently delete consumer group '{group_id}'!")
@@ -214,6 +227,20 @@ def group_reset_offsets(
     if strategy_count > 1:
         error("Only one reset strategy allowed at a time")
         raise typer.Exit(6)
+
+    # Record resolved command
+    cmd = f"kafka group reset-offsets {group_id} --topic {topic}"
+    if to_earliest:
+        cmd += " --to-earliest"
+    elif to_latest:
+        cmd += " --to-latest"
+    elif to_offset is not None:
+        cmd += f" --to-offset {to_offset}"
+    elif shift_by is not None:
+        cmd += f" --shift-by {shift_by}"
+    if execute:
+        cmd += " --execute"
+    _record(cmd)
 
     try:
         from confluent_kafka import OFFSET_BEGINNING, OFFSET_END

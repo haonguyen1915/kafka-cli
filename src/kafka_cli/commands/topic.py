@@ -14,6 +14,15 @@ from kafka_cli.ui.prompts import confirm, text_input
 app = typer.Typer(no_args_is_help=True)
 
 
+def _record(cmd: str) -> None:
+    """Record resolved command to history (best-effort)."""
+    try:
+        from kafka_cli.core.history import replace_last_command
+        replace_last_command(cmd)
+    except Exception:
+        pass
+
+
 def _get_factory(org: str | None, cluster: str | None) -> KafkaClientFactory:
     try:
         return KafkaClientFactory(org_override=org, cluster_override=cluster)
@@ -95,6 +104,17 @@ def topic_create(
         r_str = text_input("Replication factor:", default="1")
         replication = int(r_str) if r_str else 1
 
+    # Record resolved command
+    parts = f"kafka topic create {name} --partitions {partitions} --replication {replication}"
+    if compact:
+        parts += " --compact"
+    if retention:
+        parts += f" --retention {retention}"
+    if config_entries:
+        for e in config_entries:
+            parts += f" --config {e}"
+    _record(parts)
+
     if not validate_topic_name(name):
         error(f"Invalid topic name: '{name}'")
         raise typer.Exit(6)
@@ -159,6 +179,8 @@ def topic_describe(
     if name is None:
         name = _select_topic(factory)
 
+    _record(f"kafka topic describe {name}")
+
     try:
         admin = KafkaAdminService(factory)
         topic = admin.describe_topic(name)
@@ -188,6 +210,8 @@ def topic_delete(
 
     if name is None:
         name = _select_topic(factory)
+
+    _record(f"kafka topic delete {name}")
 
     if not yes:
         warning(f"This will permanently delete topic '{name}'!")
@@ -221,6 +245,15 @@ def topic_alter(
 
     if name is None:
         name = _select_topic(factory)
+
+    # Record resolved command
+    parts = f"kafka topic alter {name}"
+    if config_entries:
+        for e in config_entries:
+            parts += f" --config {e}"
+    if partitions is not None:
+        parts += f" --partitions {partitions}"
+    _record(parts)
 
     if not config_entries and partitions is None:
         error("Specify --config KEY=VALUE and/or --partitions N")
@@ -267,6 +300,8 @@ def topic_consume_offsets(
 
     if name is None:
         name = _select_topic(factory)
+
+    _record(f"kafka topic consume-offsets {name}")
 
     try:
         admin = KafkaAdminService(factory)

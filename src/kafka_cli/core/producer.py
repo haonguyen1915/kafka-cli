@@ -67,6 +67,52 @@ class ProducerService:
             success=True,
         )
 
+    def send_raw(
+        self,
+        topic: str,
+        value: bytes,
+        key: str | None = None,
+        headers: dict[str, str] | None = None,
+        partition: int | None = None,
+    ) -> DeliveryReport:
+        """Send a single pre-serialized message (raw bytes) and wait for delivery."""
+        delivery_result: dict[str, Any] = {}
+
+        def _on_delivery(err: Any, msg: Any) -> None:
+            if err:
+                delivery_result["error"] = str(err)
+            else:
+                delivery_result["topic"] = msg.topic()
+                delivery_result["partition"] = msg.partition()
+                delivery_result["offset"] = msg.offset()
+
+        kwargs: dict[str, Any] = {
+            "topic": topic,
+            "value": value,
+            "callback": _on_delivery,
+        }
+        if key is not None:
+            kwargs["key"] = key.encode("utf-8")
+        if partition is not None:
+            kwargs["partition"] = partition
+        if headers:
+            kwargs["headers"] = [(k, v.encode("utf-8")) for k, v in headers.items()]
+
+        self._producer.produce(**kwargs)
+        self._producer.flush(timeout=30)
+
+        if "error" in delivery_result:
+            return DeliveryReport(
+                topic=topic, partition=-1, offset=-1,
+                success=False, error=delivery_result["error"],
+            )
+        return DeliveryReport(
+            topic=delivery_result.get("topic", topic),
+            partition=delivery_result.get("partition", -1),
+            offset=delivery_result.get("offset", -1),
+            success=True,
+        )
+
     def send_file(
         self,
         topic: str,

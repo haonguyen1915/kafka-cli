@@ -312,13 +312,8 @@ def print_delivery_report(report: ProduceReport) -> None:
 
 
 def print_history_table(entries: list[dict[str, str]]) -> None:
-    """Print command history table."""
-    table = Table(title="Command History")
-    table.add_column("#", justify="right", style="dim")
-    table.add_column("Command")
-    table.add_column("Last Run", style="dim")
-
+    """Print command history in linux history style: <id> <cmd>."""
+    width = len(str(len(entries)))
     for i, entry in enumerate(entries, 1):
-        table.add_row(str(i), entry.get("command", ""), entry.get("timestamp", ""))
-
-    console.print(table)
+        cmd = entry.get("command", "")
+        console.print(f" [dim]{i:>{width}}[/dim]  {cmd}")

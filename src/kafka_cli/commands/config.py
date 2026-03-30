@@ -128,6 +128,13 @@ def config_delete(
             if cluster is None:
                 raise typer.Exit(0)
 
+    # Record resolved command
+    try:
+        from kafka_cli.core.history import replace_last_command
+        replace_last_command(f"kafka config delete {org} {cluster}")
+    except Exception:
+        pass
+
     if org not in config.organizations:
         error(f"Organization '{org}' not found.")
         raise typer.Exit(2)

@@ -14,6 +14,10 @@ MAX_HISTORY = 500
 
 def record_command(args: list[str]) -> None:
     """Record a CLI command invocation."""
+    # Skip help commands
+    if "--help" in args or "-h" in args:
+        return
+
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     command = "kafka " + " ".join(args)
     timestamp = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
@@ -32,10 +36,25 @@ def record_command(args: list[str]) -> None:
             f.write(json.dumps(entry) + "\n")
 
 
-def get_history(limit: int = 50) -> list[dict[str, str]]:
-    """Get recent command history."""
+def replace_last_command(full_command: str) -> None:
+    """Replace the last history entry with a fully resolved command.
+
+    Used by interactive commands to record the full CLI equivalent
+    after the user has made all selections.
+    """
     entries = _load_entries()
-    return list(reversed(entries[-limit:]))
+    if not entries:
+        return
+    entries[-1]["command"] = full_command
+    with open(HISTORY_FILE, "w") as f:
+        for entry in entries:
+            f.write(json.dumps(entry) + "\n")
+
+
+def get_history(limit: int = 50) -> list[dict[str, str]]:
+    """Get recent command history (oldest first, newest last)."""
+    entries = _load_entries()
+    return entries[-limit:]
 
 
 def clear_history() -> None:

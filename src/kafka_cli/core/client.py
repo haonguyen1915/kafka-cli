@@ -102,6 +102,31 @@ class KafkaClientFactory:
         config.update(overrides)
         return Consumer(config)
 
+    def create_schema_registry_client(self) -> Any:
+        """Create a SchemaRegistryClient from the current context.
+
+        Raises KafkaOperationError if schema_registry is not configured.
+        """
+        from kafka_cli.core.schema_registry import SchemaRegistryClient
+
+        sr = self._context.schema_registry
+        if sr is None:
+            raise KafkaOperationError(
+                "No Schema Registry configured for this cluster. "
+                "Add 'schema_registry.url' to your cluster config.",
+                operation="schema_registry",
+            )
+
+        auth: tuple[str, str] | None = None
+        token: str | None = None
+        if sr.auth:
+            if sr.auth.token:
+                token = sr.auth.token
+            elif sr.auth.username and sr.auth.password:
+                auth = (sr.auth.username, sr.auth.password)
+
+        return SchemaRegistryClient(url=sr.url, auth=auth, token=token)
+
     def health_check(self) -> tuple[bool, str]:
         """Test broker connectivity. Returns (success, message)."""
         try:
