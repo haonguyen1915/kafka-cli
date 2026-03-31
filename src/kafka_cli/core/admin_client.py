@@ -293,6 +293,7 @@ class KafkaAdminService:
     def _get_group_offsets(self, group_id: str) -> list[PartitionOffset]:
         """Get committed offsets for a consumer group with watermark data."""
         from confluent_kafka import ConsumerGroupTopicPartitions, TopicPartition
+        from confluent_kafka.admin import OffsetSpec
 
         try:
             req = ConsumerGroupTopicPartitions(group_id)
@@ -300,7 +301,7 @@ class KafkaAdminService:
             future = futures[group_id]
             result = future.result()
 
-            # Collect committed offsets first
+            # Collect committed offsets
             committed: list[tuple[str, int, int]] = []
             for tp_offset in result.topic_partitions:
                 current = tp_offset.offset if tp_offset.offset >= 0 else 0
@@ -309,30 +310,32 @@ class KafkaAdminService:
             if not committed:
                 return []
 
-            # Fetch watermarks via a temporary consumer
-            watermarks: dict[tuple[str, int], tuple[int, int]] = {}
+            # Fetch watermarks via AdminClient.list_offsets (no consumer needed)
+            tps = [TopicPartition(t, p) for t, p, _ in committed]
+
+            earliest: dict[tuple[str, int], int] = {}
+            latest: dict[tuple[str, int], int] = {}
             try:
-                consumer = self._factory.create_consumer(
-                    group_id=f"_kafka-cli-internal-{group_id}",
-                    **{"enable.auto.commit": False},
-                )
-                try:
-                    for topic, partition, _ in committed:
-                        try:
-                            low, high = consumer.get_watermark_offsets(
-                                TopicPartition(topic, partition), timeout=5
-                            )
-                            watermarks[(topic, partition)] = (low, high)
-                        except Exception:
-                            watermarks[(topic, partition)] = (0, 0)
-                finally:
-                    consumer.close()
+                earliest_req = {tp: OffsetSpec.earliest() for tp in tps}
+                for tp, fut in self._admin.list_offsets(earliest_req).items():
+                    try:
+                        earliest[(tp.topic, tp.partition)] = fut.result().offset
+                    except Exception:
+                        earliest[(tp.topic, tp.partition)] = 0
+
+                latest_req = {tp: OffsetSpec.latest() for tp in tps}
+                for tp, fut in self._admin.list_offsets(latest_req).items():
+                    try:
+                        latest[(tp.topic, tp.partition)] = fut.result().offset
+                    except Exception:
+                        latest[(tp.topic, tp.partition)] = 0
             except Exception:
-                pass  # If consumer creation fails, watermarks stay empty
+                pass  # If list_offsets fails, watermarks default to 0
 
             offsets: list[PartitionOffset] = []
             for topic, partition, current in committed:
-                low, high = watermarks.get((topic, partition), (0, 0))
+                low = earliest.get((topic, partition), 0)
+                high = latest.get((topic, partition), 0)
                 lag = max(high - current, 0) if high > 0 else 0
                 offsets.append(
                     PartitionOffset(
