@@ -1,16 +1,37 @@
-# Kafka CLI (`kafka`)
+<p align="center">
+  <h1 align="center">Kafka CLI</h1>
+  <p align="center">
+    A modern, interactive command-line tool for managing Apache Kafka clusters.
+    <br />
+    <strong>Topics &middot; Consumer Groups &middot; Messages &middot; Schema Registry &middot; Multi-Cluster</strong>
+  </p>
+  <p align="center">
+    <a href="#installation">Installation</a> &middot;
+    <a href="#quick-start">Quick Start</a> &middot;
+    <a href="#commands">Commands</a> &middot;
+    <a href="docs/EXAMPLES.md">Examples</a>
+  </p>
+</p>
 
-CLI tool for managing [Apache Kafka](https://kafka.apache.org/) clusters — topics, consumer groups, messages, Schema Registry, ACLs, and multi-cluster configurations.
+---
+
+## Why Kafka CLI?
+
+- **Multi-cluster management** — organize clusters by organization, switch contexts in one command
+- **Interactive & scriptable** — rich terminal UI for humans, JSON output for pipelines
+- **Schema Registry built-in** — Avro/JSON Schema/Protobuf with automatic (de)serialization
+- **Safe by default** — destructive operations require confirmation, offset resets default to dry-run
+- **Zero config to start** — guided `kafka init` wizard gets you connected in seconds
 
 ## Installation
 
-Requires Python 3.10+.
+**Requires Python 3.10+**
 
 ```bash
 pip install kafka-util
 ```
 
-Or with [pipx](https://pipx.pypa.io/) (recommended for CLI tools):
+Or with [pipx](https://pipx.pypa.io/) (recommended):
 
 ```bash
 pipx install kafka-util
@@ -19,29 +40,29 @@ pipx install kafka-util
 With optional serialization support:
 
 ```bash
-pipx install "kafka-util[avro]"       # Avro support
-pipx install "kafka-util[protobuf]"   # Protobuf support
-pipx install "kafka-util[all]"        # All formats
+pip install "kafka-util[avro]"        # Avro support (fastavro)
+pip install "kafka-util[protobuf]"    # Protobuf support
+pip install "kafka-util[all]"         # All serialization formats
 ```
 
-Verify:
+Verify installation:
 
 ```bash
-kafka --help
+kafka --version
 ```
 
 ### From Source
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/haonguyen1915/kafka-cli.git
 cd kafka-cli
-poetry install
+pip install -e ".[all]"
 ```
 
 ## Quick Start
 
 ```bash
-# 1. Initialize — set up your first org & cluster
+# 1. Set up your first cluster
 kafka init
 
 # 2. Check cluster health
@@ -70,26 +91,182 @@ Interactive setup wizard. Creates or adds organizations and clusters to `~/.kafk
 kafka init
 ```
 
-First run prompts for organization ID, name, cluster name, bootstrap servers, authentication, and optional Schema Registry URL.
+Prompts for organization, cluster name, bootstrap servers, authentication method, and optional Schema Registry URL. Validates the connection before saving.
 
 ---
 
 ### `kafka config`
 
-Manage configurations and switch clusters.
+Manage configurations and switch between clusters.
 
 ```bash
 kafka config list                              # List all orgs & clusters
-kafka config current                           # Show current active config
+kafka config current                           # Show active configuration
 kafka config use                               # Switch cluster (interactive)
 kafka config use acme-corp prod                # Switch cluster (direct)
 kafka config test                              # Test current connection
-kafka config delete acme-corp staging --yes    # Remove a cluster config
+kafka config delete acme-corp staging --yes    # Remove a cluster
 ```
 
-Config file: `~/.kafka-cli/config.yaml`
+---
 
-Example config structure:
+### `kafka cluster`
+
+Cluster information and health checks.
+
+```bash
+kafka cluster info                             # Cluster metadata & broker details
+kafka cluster health                           # Broker connectivity check
+kafka cluster brokers                          # List all brokers
+```
+
+---
+
+### `kafka topic`
+
+Full topic lifecycle management.
+
+```bash
+kafka topic list                               # List all topics
+kafka topic list --filter "order*"             # Glob filter
+kafka topic create my-topic -p 6 -r 3         # Create with partitions & replicas
+kafka topic describe my-topic                  # Partitions, configs, offsets
+kafka topic alter my-topic --config retention.ms=604800000
+kafka topic delete my-topic                    # Delete (with confirmation)
+kafka topic consume-offsets my-topic           # Consumer group lag per topic
+```
+
+---
+
+### `kafka group`
+
+Consumer group inspection and management.
+
+```bash
+kafka group list                               # List all groups
+kafka group list --state stable                # Filter by state
+kafka group describe my-group                  # Members, assignments, lag
+kafka group delete my-group                    # Delete group
+kafka group reset-offsets my-group \
+  --topic my-topic --to-earliest --execute     # Reset offsets
+```
+
+Offset reset strategies: `--to-earliest`, `--to-latest`, `--to-offset N`, `--shift-by N`. Defaults to **dry-run** — pass `--execute` to apply.
+
+---
+
+### `kafka produce`
+
+Send messages to a topic.
+
+```bash
+kafka produce my-topic                                # Interactive stdin mode
+kafka produce my-topic -m "hello world"               # Single message
+kafka produce my-topic -k "key1" -m '{"data": 1}'    # With key
+kafka produce my-topic --file data.jsonl              # Bulk from file
+kafka produce my-topic --file data.jsonl \
+  --key-field "id" --rate 100                         # Bulk with rate limit
+```
+
+Supports custom headers (`--header KEY:VALUE`), partition targeting, and Avro serialization via Schema Registry.
+
+---
+
+### `kafka consume`
+
+Read messages from a topic.
+
+```bash
+kafka consume my-topic                                # Live tail (latest)
+kafka consume my-topic --from-beginning --limit 10    # First 10 messages
+kafka consume my-topic --group my-reader              # With consumer group
+kafka consume my-topic --follow                       # Continuous (like tail -f)
+kafka consume my-topic --output json                  # JSON output for piping
+kafka consume my-topic --output raw                   # Values only
+kafka consume my-topic --schema-registry              # Auto-deserialize Avro
+```
+
+---
+
+### `kafka schema`
+
+Confluent Schema Registry management.
+
+```bash
+kafka schema list                                     # List all subjects
+kafka schema get my-topic-value                       # Latest schema
+kafka schema get my-topic-value --version 3           # Specific version
+kafka schema versions my-topic-value                  # List all versions
+kafka schema create my-topic-value --file schema.avsc # Register new schema
+kafka schema test my-topic-value --file schema.avsc   # Compatibility check
+kafka schema delete my-topic-value                    # Soft delete
+kafka schema config --level BACKWARD                  # Set compatibility level
+```
+
+---
+
+### `kafka history`
+
+Built-in command history.
+
+```bash
+kafka history                  # Show recent commands (default: 20)
+kafka history -n 50            # Last 50 commands
+kafka history open             # Open in editor (vim, nano, code)
+kafka history clear            # Clear history
+```
+
+---
+
+### Global Flags
+
+All cluster commands support context overrides:
+
+```bash
+kafka topic list --org acme-corp --cluster prod
+kafka group describe my-group -o acme-corp -c staging
+```
+
+## Multi-Cluster Workflow
+
+```bash
+# Set up dev cluster
+kafka init
+# -> Org: acme-corp, Cluster: dev, Bootstrap: localhost:9092
+
+# Add prod cluster to the same org
+kafka init
+# -> Org: acme-corp, Cluster: prod, Bootstrap: kafka-prod:9092
+
+# Switch between clusters
+kafka config use acme-corp dev
+kafka config use acme-corp prod
+
+# One-off command against a different cluster
+kafka topic list --org acme-corp --cluster prod
+```
+
+## Authentication
+
+| Method | Flag |
+|--------|------|
+| No auth (PLAINTEXT) | `mechanism: none` |
+| SASL/PLAIN | `mechanism: sasl_plain` |
+| SASL/SCRAM-SHA-256 | `mechanism: sasl_scram_256` |
+| SASL/SCRAM-SHA-512 | `mechanism: sasl_scram_512` |
+| SSL / mTLS | `mechanism: ssl` |
+
+Security protocols: `PLAINTEXT`, `SASL_PLAINTEXT`, `SASL_SSL`, `SSL`
+
+SSL options include CA certificate, client certificate, client key, and key password.
+
+Schema Registry supports basic auth and token-based authentication.
+
+See [Authentication Guide](docs/AUTHENTICATION.md) for detailed configuration.
+
+## Configuration
+
+Config file location: `~/.kafka-cli/config.yaml`
 
 ```yaml
 organizations:
@@ -114,157 +291,14 @@ default:
   cluster: dev
 ```
 
----
-
-### `kafka cluster`
-
-Cluster information and health.
-
-```bash
-kafka cluster info                             # Cluster metadata
-kafka cluster health                           # Broker health check
-kafka cluster brokers                          # List brokers
-kafka cluster topics-summary                   # Topic/partition overview
-```
-
----
-
-### `kafka topic`
-
-Manage Kafka topics.
-
-```bash
-kafka topic list                               # List all topics
-kafka topic list --filter "order*"             # Glob filter
-kafka topic create my-topic -p 6 -r 3         # Create topic
-kafka topic describe my-topic                  # Full topic detail
-kafka topic alter my-topic --config retention.ms=604800000
-kafka topic delete my-topic                    # Delete topic
-kafka topic consume-offsets my-topic           # Consumer group lag per topic
-```
-
-**Global flags** for all cluster commands:
-
-```bash
-kafka topic list --org acme-corp --cluster prod
-```
-
----
-
-### `kafka group`
-
-Manage consumer groups.
-
-```bash
-kafka group list                               # List all groups
-kafka group list --state stable                # Filter by state
-kafka group describe my-group                  # Group detail + offsets
-kafka group delete my-group                    # Delete group
-kafka group reset-offsets my-group \
-  --topic my-topic --to-earliest --execute     # Reset offsets
-```
-
----
-
-### `kafka produce`
-
-Send messages to a topic.
-
-```bash
-kafka produce my-topic                                # Interactive mode
-kafka produce my-topic -m "hello world"               # Single message
-kafka produce my-topic -k "key1" -m '{"data": 1}'    # With key
-kafka produce my-topic --file data.jsonl              # Bulk from file
-kafka produce my-topic --file data.jsonl --key-field "id" --rate 100
-```
-
----
-
-### `kafka consume`
-
-Read messages from a topic.
-
-```bash
-kafka consume my-topic                                # Live tail
-kafka consume my-topic --from-beginning --limit 10    # First 10 messages
-kafka consume my-topic --group my-reader              # With consumer group
-kafka consume my-topic --follow                       # Continuous (tail -f)
-kafka consume my-topic --output json                  # JSON for piping
-kafka consume my-topic --output raw                   # Values only
-kafka consume my-topic --schema-registry              # Auto-deserialize
-```
-
----
-
-### `kafka schema`
-
-Schema Registry management (Avro, JSON Schema, Protobuf).
-
-```bash
-kafka schema list                                     # List subjects
-kafka schema get my-topic-value                       # Get latest schema
-kafka schema get my-topic-value --version 3           # Specific version
-kafka schema versions my-topic-value                  # List versions
-kafka schema create my-topic-value --file schema.avsc # Register schema
-kafka schema test my-topic-value --file schema.avsc   # Test compatibility
-kafka schema delete my-topic-value                    # Soft delete
-kafka schema config --level BACKWARD                  # Set compatibility
-```
-
----
-
-### `kafka acl`
-
-ACL (Access Control List) management.
-
-```bash
-kafka acl list                                        # List all ACLs
-kafka acl list --principal "User:alice"               # Filter by user
-kafka acl create --principal "User:alice" \
-  --topic my-topic --operation read --permission allow
-kafka acl delete --principal "User:alice" \
-  --topic my-topic --operation read --yes
-```
-
----
-
-### `kafka history`
-
-View CLI command history.
-
-```bash
-kafka history                  # Show recent commands (default: 50)
-kafka history -n 10            # Last 10
-kafka history --clear          # Clear history
-```
-
----
-
-## Multi-Cluster Workflow
-
-```bash
-# Set up dev cluster
-kafka init
-# Org: acme-corp, Cluster: dev, Bootstrap: localhost:9092
-
-# Add prod cluster
-kafka init
-# Select: acme-corp, Cluster: prod, Bootstrap: kafka-prod-1:9092,...
-
-# Switch between clusters
-kafka config use acme-corp dev
-kafka config use acme-corp prod
-
-# Run against specific cluster without switching
-kafka topic list --org acme-corp --cluster prod
-```
-
----
+See [Configuration Guide](docs/CONFIGURATION.md) for the full schema reference.
 
 ## Development
 
 ```bash
-# Install with dev dependencies
+# Clone and install
+git clone https://github.com/haonguyen1915/kafka-cli.git
+cd kafka-cli
 poetry install
 
 # Run tests
@@ -273,9 +307,9 @@ pytest
 # Run tests with coverage
 pytest --cov=src --cov-report=html
 
-# Lint
-ruff check src/
-ruff format src/
+# Lint & format
+ruff check src/ tests/
+ruff format src/ tests/
 
 # Type check
 mypy src/
@@ -285,48 +319,52 @@ mypy src/
 
 ```
 src/
-  main.py              # Typer app entry point
+  main.py              # Typer app entry point & command registration
   commands/
-    init.py            # kafka init
-    config.py          # kafka config [list|use|current|delete|test]
-    cluster.py         # kafka cluster [info|health|brokers|topics-summary]
-    topic.py           # kafka topic [list|create|describe|alter|delete]
-    group.py           # kafka group [list|describe|delete|reset-offsets]
-    produce.py         # kafka produce
-    consume.py         # kafka consume
-    schema.py          # kafka schema [list|get|create|delete|test|versions|config]
-    acl.py             # kafka acl [list|create|delete]
-    history.py         # kafka history
+    init.py            # kafka init — setup wizard
+    config.py          # kafka config — configuration management
+    cluster.py         # kafka cluster — cluster operations
+    topic.py           # kafka topic — topic management
+    group.py           # kafka group — consumer group management
+    produce.py         # kafka produce — message production
+    consume.py         # kafka consume — message consumption
+    schema.py          # kafka schema — Schema Registry operations
+    history.py         # kafka history — command history
   core/
-    config.py          # Config load/save (~/.kafka-cli/)
-    context.py         # Current org/cluster context
-    client.py          # KafkaClientFactory (confluent-kafka wrapper)
+    client.py          # KafkaClientFactory — connection management
     admin_client.py    # Admin operations (topics, groups, ACLs)
     producer.py        # Producer wrapper
     consumer.py        # Consumer wrapper
-    schema_client.py   # Schema Registry HTTP client
+    config.py          # Config load/save (~/.kafka-cli/)
+    context.py         # Current org/cluster context
+    schema_registry.py # Schema Registry HTTP client
     history.py         # Command history tracking
-  models/              # Pydantic schemas
-  serializers/         # Message serialization (string, JSON, Avro, Protobuf)
-  ui/
-    console.py         # Rich console helpers
-    prompts.py         # Questionary wrappers
-    tables.py          # Rich table builders
-  utils/
-    validators.py      # Input validators
-    clipboard.py       # Copy to clipboard
-    formatters.py      # Byte/timestamp formatting
+  models/              # Pydantic data models
+  serializers/         # String, JSON, Avro, Protobuf (de)serializers
+  ui/                  # Rich console, interactive prompts, table formatting
+  utils/               # Validators, formatters, clipboard helpers
 ```
 
 ## Documentation
 
-- [Project Structure](docs/PROJECT_STRUCTURE.md) — Architecture & module details
-- [Command Reference](docs/COMMAND_REFERENCE.md) — All commands, flags, output examples
-- [Configuration](docs/CONFIGURATION.md) — Config schema & multi-cluster setup
-- [Authentication](docs/AUTHENTICATION.md) — SASL, SSL, mTLS, Confluent Cloud
-- [Schema Registry](docs/SCHEMA_REGISTRY.md) — Avro, JSON Schema, Protobuf workflows
-- [Examples](docs/EXAMPLES.md) — Real-world usage examples
+| Guide | Description |
+|-------|-------------|
+| [Command Reference](docs/COMMAND_REFERENCE.md) | All commands, flags, and output examples |
+| [Configuration](docs/CONFIGURATION.md) | Config schema and multi-cluster setup |
+| [Authentication](docs/AUTHENTICATION.md) | SASL, SSL, mTLS, Confluent Cloud |
+| [Schema Registry](docs/SCHEMA_REGISTRY.md) | Avro, JSON Schema, Protobuf workflows |
+| [Examples](docs/EXAMPLES.md) | Real-world usage examples |
+| [Project Structure](docs/PROJECT_STRUCTURE.md) | Architecture and module details |
+
+## Built With
+
+- [Typer](https://typer.tiangolo.com/) — CLI framework
+- [Rich](https://rich.readthedocs.io/) — Terminal formatting and tables
+- [Questionary](https://questionary.readthedocs.io/) — Interactive prompts
+- [confluent-kafka](https://docs.confluent.io/platform/current/clients/confluent-kafka-python/) — Kafka client
+- [Pydantic](https://docs.pydantic.dev/) — Data validation
+- [httpx](https://www.python-httpx.org/) — HTTP client (Schema Registry)
 
 ## License
 
-GPL-3.0-or-later
+This project is licensed under the [GPL-3.0-or-later](LICENSE) license.
