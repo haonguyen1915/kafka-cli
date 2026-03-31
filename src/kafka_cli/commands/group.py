@@ -230,6 +230,19 @@ def group_reset_offsets(
         error("Only one reset strategy allowed at a time")
         raise typer.Exit(6)
 
+    # Check group state — must be Empty/Dead to reset offsets
+    if execute:
+        from kafka_cli.core.admin_client import KafkaAdminService as _Admin
+
+        _admin = _Admin(factory)
+        _detail = _admin.describe_group(group_id)
+        if _detail.state.upper() not in ("EMPTY", "DEAD"):
+            error(
+                f"Group '{group_id}' is {_detail.state}. "
+                "Stop all consumers first — the group must be EMPTY before resetting offsets."
+            )
+            raise typer.Exit(7)
+
     # Record resolved command
     cmd = f"kafka group reset-offsets {group_id} --topic {topic}"
     if to_earliest:
