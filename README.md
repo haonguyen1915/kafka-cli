@@ -7,21 +7,21 @@ CLI tool for managing [Apache Kafka](https://kafka.apache.org/) clusters — top
 Requires Python 3.10+.
 
 ```bash
-pip install kafka-cli
+pip install kafka-util
 ```
 
 Or with [pipx](https://pipx.pypa.io/) (recommended for CLI tools):
 
 ```bash
-pipx install kafka-cli
+pipx install kafka-util
 ```
 
 With optional serialization support:
 
 ```bash
-pipx install "kafka-cli[avro]"       # Avro support
-pipx install "kafka-cli[protobuf]"   # Protobuf support
-pipx install "kafka-cli[all]"        # All formats
+pipx install "kafka-util[avro]"       # Avro support
+pipx install "kafka-util[protobuf]"   # Protobuf support
+pipx install "kafka-util[all]"        # All formats
 ```
 
 Verify:
@@ -271,7 +271,7 @@ poetry install
 pytest
 
 # Run tests with coverage
-pytest --cov=kafka_cli --cov-report=html
+pytest --cov=src --cov-report=html
 
 # Lint
 ruff check src/
@@ -284,7 +284,7 @@ mypy src/
 ## Project Structure
 
 ```
-src/kafka_cli/
+src/
   main.py              # Typer app entry point
   commands/
     init.py            # kafka init

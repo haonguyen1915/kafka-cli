@@ -19,7 +19,7 @@ test:
 	poetry run pytest
 
 test-cov:
-	poetry run pytest --cov=kafka_cli --cov-report=html --cov-report=term
+	poetry run pytest --cov=src --cov-report=html --cov-report=term
 
 build: clean
 	poetry build
