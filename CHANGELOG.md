@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.3] - 2026-03-31
+
+### Release Notes
+
+### What's Changed
+- Enhanced CLI with improved 'describe' command for better usability.
+
+### Features
+
+- feat: improve CLI describe (f8eb67b)
+
+**Contributors:** @Nguyễn Văn Hảo
+
 ## [0.1.2] - 2026-03-30
 
 ### Release Notes
