@@ -147,7 +147,9 @@ def group_describe(
         admin = KafkaAdminService(factory)
         group = admin.describe_group(group_id)
         if output == "json":
-            console.print_json(data=group.model_dump())
+            data = group.model_dump()
+            data["topic_summaries"] = [s.model_dump() for s in group.topic_summaries]
+            console.print_json(data=data)
         else:
             print_group_detail(group, factory.context_name)
     except Exception as e:

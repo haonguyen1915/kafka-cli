@@ -262,6 +262,7 @@ class KafkaAdminService:
                         PartitionOffset(
                             topic=tp.topic,
                             partition=tp.partition,
+                            first_offset=0,
                             current_offset=0,
                             end_offset=0,
                             lag=0,
@@ -290,28 +291,57 @@ class KafkaAdminService:
         )
 
     def _get_group_offsets(self, group_id: str) -> list[PartitionOffset]:
-        """Get committed offsets for a consumer group."""
-        from confluent_kafka import TopicPartition
+        """Get committed offsets for a consumer group with watermark data."""
+        from confluent_kafka import ConsumerGroupTopicPartitions, TopicPartition
 
         try:
-            futures = self._admin.list_consumer_group_offsets(
-                [{"group_id": group_id}]
-            )
+            req = ConsumerGroupTopicPartitions(group_id)
+            futures = self._admin.list_consumer_group_offsets([req])
             future = futures[group_id]
             result = future.result()
 
-            offsets: list[PartitionOffset] = []
-            # Get end offsets for lag calculation
+            # Collect committed offsets first
+            committed: list[tuple[str, int, int]] = []
             for tp_offset in result.topic_partitions:
                 current = tp_offset.offset if tp_offset.offset >= 0 else 0
-                # We'd need a consumer to get watermarks, use 0 as fallback
+                committed.append((tp_offset.topic, tp_offset.partition, current))
+
+            if not committed:
+                return []
+
+            # Fetch watermarks via a temporary consumer
+            watermarks: dict[tuple[str, int], tuple[int, int]] = {}
+            try:
+                consumer = self._factory.create_consumer(
+                    group_id=f"_kafka-cli-internal-{group_id}",
+                    **{"enable.auto.commit": False},
+                )
+                try:
+                    for topic, partition, _ in committed:
+                        try:
+                            low, high = consumer.get_watermark_offsets(
+                                TopicPartition(topic, partition), timeout=5
+                            )
+                            watermarks[(topic, partition)] = (low, high)
+                        except Exception:
+                            watermarks[(topic, partition)] = (0, 0)
+                finally:
+                    consumer.close()
+            except Exception:
+                pass  # If consumer creation fails, watermarks stay empty
+
+            offsets: list[PartitionOffset] = []
+            for topic, partition, current in committed:
+                low, high = watermarks.get((topic, partition), (0, 0))
+                lag = max(high - current, 0) if high > 0 else 0
                 offsets.append(
                     PartitionOffset(
-                        topic=tp_offset.topic,
-                        partition=tp_offset.partition,
+                        topic=topic,
+                        partition=partition,
+                        first_offset=low,
                         current_offset=current,
-                        end_offset=0,
-                        lag=0,
+                        end_offset=high,
+                        lag=lag,
                     )
                 )
             return offsets

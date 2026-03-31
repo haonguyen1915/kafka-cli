@@ -11,7 +11,7 @@ from kafka_cli.ui.console import console
 if TYPE_CHECKING:
     from kafka_cli.models.cluster import BrokerInfo, ClusterMetadata
     from kafka_cli.models.config import Config
-    from kafka_cli.models.group import ConsumerGroupDetail, ConsumerGroupInfo, PartitionOffset
+    from kafka_cli.models.group import ConsumerGroupDetail, ConsumerGroupInfo, PartitionOffset, TopicSummary
     from kafka_cli.models.message import ConsumedMessage, ProduceReport
     from kafka_cli.models.topic import TopicConfigEntry, TopicDetail, TopicInfo
 
@@ -237,10 +237,41 @@ def print_group_detail(group: ConsumerGroupDetail, context_name: str = "") -> No
             mtable.add_row(m.client_id, m.host, assignments or "—")
         console.print(mtable)
 
+    # Topic summary table
+    summaries = group.topic_summaries
+    if summaries:
+        print_topic_summary_table(summaries)
+
     # Offsets table
     if group.offsets:
         print_offsets_table(group.offsets)
         console.print(f"    Total lag: {group.total_lag:,}", style="yellow")
+
+
+def print_topic_summary_table(summaries: list[TopicSummary]) -> None:
+    """Print per-topic summary table."""
+    console.print()
+    table = Table(title="  Topic Summary")
+    table.add_column("Topic")
+    table.add_column("Partitions", justify="right")
+    table.add_column("First Offset", justify="right")
+    table.add_column("Current Offset", justify="right")
+    table.add_column("End Offset", justify="right")
+    table.add_column("Messages", justify="right", style="cyan")
+    table.add_column("Lag", justify="right", style="yellow")
+
+    for s in summaries:
+        table.add_row(
+            s.topic,
+            str(s.partitions),
+            f"{s.first_offset:,}",
+            f"{s.current_offset:,}",
+            f"{s.end_offset:,}",
+            f"{s.message_count:,}",
+            f"{s.lag:,}",
+        )
+
+    console.print(table)
 
 
 def print_offsets_table(offsets: list[PartitionOffset]) -> None:
@@ -249,6 +280,7 @@ def print_offsets_table(offsets: list[PartitionOffset]) -> None:
     table = Table(title="  Offsets")
     table.add_column("Topic")
     table.add_column("Partition", justify="right")
+    table.add_column("First Offset", justify="right")
     table.add_column("Current Offset", justify="right")
     table.add_column("End Offset", justify="right")
     table.add_column("Lag", justify="right", style="yellow")
@@ -257,6 +289,7 @@ def print_offsets_table(offsets: list[PartitionOffset]) -> None:
         table.add_row(
             o.topic,
             str(o.partition),
+            f"{o.first_offset:,}",
             f"{o.current_offset:,}",
             f"{o.end_offset:,}",
             f"{o.lag:,}",
