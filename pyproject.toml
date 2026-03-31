@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "kafka-cli"
+name = "kafka-util"
 version = "0.1.2"
 description = "CLI tool for managing Apache Kafka clusters"
 authors = ["Hao Nguyen"]

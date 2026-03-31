@@ -14,8 +14,10 @@ MAX_HISTORY = 500
 
 def record_command(args: list[str]) -> None:
     """Record a CLI command invocation."""
-    # Skip help commands
+    # Skip help and history commands
     if "--help" in args or "-h" in args:
+        return
+    if args and args[0] == "history":
         return
 
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
