@@ -18,6 +18,7 @@ def _require_fastavro() -> Any:
     """Import fastavro or raise a helpful error."""
     try:
         import fastavro
+
         return fastavro
     except ImportError:
         raise ImportError(
@@ -55,9 +56,7 @@ class AvroSerializer(Serializer):
             return self._schema_id, schema
 
         if self._subject is None:
-            raise ValueError(
-                "Either subject or schema_id must be provided for serialization."
-            )
+            raise ValueError("Either subject or schema_id must be provided for serialization.")
 
         # Fetch latest schema for the subject
         result = self._registry.get_schema(self._subject, "latest")
@@ -73,6 +72,7 @@ class AvroSerializer(Serializer):
         result = self._registry.get_schema_by_id(schema_id)
         schema_str = result["schema"]
         import json
+
         parsed = self._fastavro.parse_schema(json.loads(schema_str))
         self._schema_cache[schema_id] = parsed
         return parsed

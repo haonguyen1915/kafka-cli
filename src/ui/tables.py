@@ -4,14 +4,18 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from rich.table import Table
-
 from kafka_cli.ui.console import console
+from rich.table import Table
 
 if TYPE_CHECKING:
     from kafka_cli.models.cluster import BrokerInfo, ClusterMetadata
     from kafka_cli.models.config import Config
-    from kafka_cli.models.group import ConsumerGroupDetail, ConsumerGroupInfo, PartitionOffset, TopicSummary
+    from kafka_cli.models.group import (
+        ConsumerGroupDetail,
+        ConsumerGroupInfo,
+        PartitionOffset,
+        TopicSummary,
+    )
     from kafka_cli.models.message import ConsumedMessage, ProduceReport
     from kafka_cli.models.topic import TopicConfigEntry, TopicDetail, TopicInfo
 
@@ -231,9 +235,7 @@ def print_group_detail(group: ConsumerGroupDetail, context_name: str = "") -> No
         mtable.add_column("Assignments")
 
         for m in group.members:
-            assignments = ", ".join(
-                f"{a.topic}[{a.partition}]" for a in m.assignments
-            )
+            assignments = ", ".join(f"{a.topic}[{a.partition}]" for a in m.assignments)
             mtable.add_row(m.client_id, m.host, assignments or "—")
         console.print(mtable)
 

@@ -1,8 +1,7 @@
 """Tests for formatters."""
 
-from kafka_cli.utils.formatters import format_bytes, format_duration_ms, parse_retention_shorthand
-
 import pytest
+from kafka_cli.utils.formatters import format_bytes, format_duration_ms, parse_retention_shorthand
 
 
 def test_format_bytes():

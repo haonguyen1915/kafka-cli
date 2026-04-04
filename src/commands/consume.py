@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Optional
+from typing import TYPE_CHECKING
 
 import typer
-
 from kafka_cli.core.client import KafkaClientFactory
 from kafka_cli.core.context import ConfigurationError
 from kafka_cli.ui import console, error, info
+
+if TYPE_CHECKING:
+    from kafka_cli.models.message import ConsumedMessage
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -50,20 +52,28 @@ def _select_topic(factory: KafkaClientFactory) -> str:
 
 @app.command("topic")
 def consume_topic(
-    topic: Optional[str] = typer.Argument(None, help="Topic to consume from"),
-    group_id: Optional[str] = typer.Option(None, "--group", "-g", help="Consumer group ID"),
-    from_beginning: bool = typer.Option(False, "--from-beginning", "-b", help="Start from earliest offset"),
-    limit: Optional[int] = typer.Option(None, "--limit", "-n", help="Max messages to consume"),
+    topic: str | None = typer.Argument(None, help="Topic to consume from"),
+    group_id: str | None = typer.Option(None, "--group", "-g", help="Consumer group ID"),
+    from_beginning: bool = typer.Option(
+        False,
+        "--from-beginning",
+        "-b",
+        help="Start from earliest offset",
+    ),
+    limit: int | None = typer.Option(None, "--limit", "-n", help="Max messages to consume"),
     timeout: int = typer.Option(5, "--timeout", "-t", help="Poll timeout in seconds"),
     follow: bool = typer.Option(False, "--follow", "-f", help="Keep consuming (like tail -f)"),
     output: str = typer.Option("table", "--output", "-O", help="Output format: table, json, raw"),
-    use_avro: bool = typer.Option(False, "--use-avro", help="Deserialize values as Avro (Schema Registry)"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    use_avro: bool = typer.Option(
+        False,
+        "--use-avro",
+        help="Deserialize values as Avro (Schema Registry)",
+    ),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
 ) -> None:
     """Consume messages from a topic."""
     from kafka_cli.core.consumer import ConsumerService
-    from kafka_cli.models.message import ConsumedMessage
 
     factory = _get_factory(org, cluster)
 
@@ -87,6 +97,7 @@ def consume_topic(
         cmd += " --use-avro"
     try:
         from kafka_cli.core.history import replace_last_command
+
         replace_last_command(cmd)
     except Exception:
         pass
@@ -124,7 +135,6 @@ def consume_topic(
         console.print()
 
         count = 0
-        messages: list[ConsumedMessage] = []
 
         try:
             for msg in consumer.consume(
@@ -186,8 +196,5 @@ def _print_message_inline(msg: ConsumedMessage, index: int) -> None:
         value = value[:117] + "..."
 
     console.print(
-        f"  [dim]#{index}[/dim] "
-        f"P{msg.partition}@{msg.offset}{ts_str} "
-        f"key={key_str} "
-        f"| {value}"
+        f"  [dim]#{index}[/dim] P{msg.partition}@{msg.offset}{ts_str} key={key_str} | {value}"
     )

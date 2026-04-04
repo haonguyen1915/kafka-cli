@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import typer
-
 from kafka_cli.core.client import KafkaClientFactory, KafkaOperationError
 from kafka_cli.core.context import ConfigurationError
 from kafka_cli.ui import console, error, info, success, warning
@@ -18,6 +15,7 @@ def _record(cmd: str) -> None:
     """Record resolved command to history (best-effort)."""
     try:
         from kafka_cli.core.history import replace_last_command
+
         replace_last_command(cmd)
     except Exception:
         pass
@@ -52,10 +50,10 @@ def _select_topic(factory: KafkaClientFactory) -> str:
 
 @app.command("list")
 def topic_list(
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
     output: str = typer.Option("table", "--output", "-O"),
-    filter: Optional[str] = typer.Option(None, "--filter", "-f", help="Glob filter pattern"),
+    filter: str | None = typer.Option(None, "--filter", "-f", help="Glob filter pattern"),
     internal: bool = typer.Option(False, "--internal", help="Include internal topics"),
 ) -> None:
     """List all topics."""
@@ -77,14 +75,14 @@ def topic_list(
 
 @app.command("create")
 def topic_create(
-    name: Optional[str] = typer.Argument(None, help="Topic name"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    name: str | None = typer.Argument(None, help="Topic name"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
     partitions: int = typer.Option(1, "--partitions", "-p"),
     replication: int = typer.Option(1, "--replication", "-r"),
-    config_entries: Optional[list[str]] = typer.Option(None, "--config", help="KEY=VALUE"),
+    config_entries: list[str] | None = typer.Option(None, "--config", help="KEY=VALUE"),
     compact: bool = typer.Option(False, "--compact", help="Set cleanup.policy=compact"),
-    retention: Optional[str] = typer.Option(None, "--retention", help="Retention: 1h, 7d, forever"),
+    retention: str | None = typer.Option(None, "--retention", help="Retention: 1h, 7d, forever"),
     yes: bool = typer.Option(False, "--yes", "-y"),
 ) -> None:
     """Create a new topic."""
@@ -165,9 +163,9 @@ def topic_create(
 
 @app.command("describe")
 def topic_describe(
-    name: Optional[str] = typer.Argument(None, help="Topic name"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    name: str | None = typer.Argument(None, help="Topic name"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
     output: str = typer.Option("table", "--output", "-O"),
 ) -> None:
     """Show full topic detail."""
@@ -198,9 +196,9 @@ def topic_describe(
 
 @app.command("delete")
 def topic_delete(
-    name: Optional[str] = typer.Argument(None, help="Topic name"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    name: str | None = typer.Argument(None, help="Topic name"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
     yes: bool = typer.Option(False, "--yes", "-y"),
 ) -> None:
     """Delete a topic."""
@@ -232,11 +230,11 @@ def topic_delete(
 
 @app.command("alter")
 def topic_alter(
-    name: Optional[str] = typer.Argument(None, help="Topic name"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
-    config_entries: Optional[list[str]] = typer.Option(None, "--config", help="KEY=VALUE"),
-    partitions: Optional[int] = typer.Option(None, "--partitions", "-p", help="New partition count"),
+    name: str | None = typer.Argument(None, help="Topic name"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
+    config_entries: list[str] | None = typer.Option(None, "--config", help="KEY=VALUE"),
+    partitions: int | None = typer.Option(None, "--partitions", "-p", help="New partition count"),
 ) -> None:
     """Alter topic configuration or add partitions."""
     from kafka_cli.core.admin_client import KafkaAdminService
@@ -287,14 +285,13 @@ def topic_alter(
 
 @app.command("consume-offsets")
 def topic_consume_offsets(
-    name: Optional[str] = typer.Argument(None, help="Topic name"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    name: str | None = typer.Argument(None, help="Topic name"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
     output: str = typer.Option("table", "--output", "-O"),
 ) -> None:
     """Show consumer group offsets for a topic."""
     from kafka_cli.core.admin_client import KafkaAdminService
-    from kafka_cli.ui.tables import print_offsets_table
 
     factory = _get_factory(org, cluster)
 

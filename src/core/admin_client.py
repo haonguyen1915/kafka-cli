@@ -33,10 +33,7 @@ class KafkaAdminService:
     def cluster_metadata(self) -> ClusterMetadata:
         """Get cluster metadata."""
         md = self._admin.list_topics(timeout=10)
-        brokers = [
-            BrokerInfo(id=b.id, host=b.host, port=b.port)
-            for b in md.brokers.values()
-        ]
+        brokers = [BrokerInfo(id=b.id, host=b.host, port=b.port) for b in md.brokers.values()]
         total_parts = sum(len(t.partitions) for t in md.topics.values())
         return ClusterMetadata(
             cluster_id=md.cluster_id or "unknown",
@@ -71,9 +68,7 @@ class KafkaAdminService:
             if filter_pattern and not fnmatch.fnmatch(name, filter_pattern):
                 continue
             replicas = (
-                len(list(topic_md.partitions.values())[0].replicas)
-                if topic_md.partitions
-                else 0
+                len(list(topic_md.partitions.values())[0].replicas) if topic_md.partitions else 0
             )
             topics.append(
                 TopicInfo(
@@ -87,13 +82,11 @@ class KafkaAdminService:
 
     def describe_topic(self, topic_name: str) -> TopicDetail:
         """Get full topic detail including partitions and configs."""
-        from confluent_kafka.admin import ConfigResource
+        from confluent_kafka.admin import ConfigResource  # type: ignore[attr-defined]
 
         md = self._admin.list_topics(topic=topic_name, timeout=10)
         if topic_name not in md.topics:
-            raise KafkaOperationError(
-                f"Topic '{topic_name}' not found", operation="describe_topic"
-            )
+            raise KafkaOperationError(f"Topic '{topic_name}' not found", operation="describe_topic")
 
         topic_md = md.topics[topic_name]
         partitions: list[PartitionInfo] = []
@@ -120,7 +113,11 @@ class KafkaAdminService:
                             name=entry.name,
                             value=entry.value if entry.value is not None else "",
                             is_default=entry.is_default,
-                            source=entry.source.name if hasattr(entry.source, "name") else str(entry.source),
+                            source=(
+                                entry.source.name
+                                if hasattr(entry.source, "name")
+                                else str(entry.source)
+                            ),
                         )
                     )
             except Exception:
@@ -141,7 +138,7 @@ class KafkaAdminService:
         configs: dict[str, str] | None = None,
     ) -> None:
         """Create a new topic."""
-        from confluent_kafka.admin import NewTopic
+        from confluent_kafka.admin import NewTopic  # type: ignore[attr-defined]
 
         new_topic = NewTopic(
             name,
@@ -173,7 +170,7 @@ class KafkaAdminService:
 
     def alter_topic_config(self, name: str, configs: dict[str, str]) -> None:
         """Alter topic configuration."""
-        from confluent_kafka.admin import ConfigResource
+        from confluent_kafka.admin import ConfigResource  # type: ignore[attr-defined]
 
         resource = ConfigResource("TOPIC", name)
         for key, value in configs.items():
@@ -190,7 +187,7 @@ class KafkaAdminService:
 
     def add_partitions(self, name: str, new_total: int) -> None:
         """Increase partition count for a topic."""
-        from confluent_kafka.admin import NewPartitions
+        from confluent_kafka.admin import NewPartitions  # type: ignore[attr-defined]
 
         new_parts = NewPartitions(name, new_total_count=new_total)
         futures = self._admin.create_partitions([new_parts])
@@ -205,14 +202,14 @@ class KafkaAdminService:
 
     # ─── Consumer Groups ─────────────────────────────────────────────────
 
-    def list_groups(
-        self, states: list[str] | None = None
-    ) -> list[ConsumerGroupInfo]:
+    def list_groups(self, states: list[str] | None = None) -> list[ConsumerGroupInfo]:
         """List consumer groups."""
         try:
-            from confluent_kafka.admin import ConsumerGroupState
+            from confluent_kafka.admin import ConsumerGroupState  # type: ignore[attr-defined]
         except ImportError:
-            from confluent_kafka.admin import _ConsumerGroupState as ConsumerGroupState
+            from confluent_kafka.admin import (  # type: ignore[attr-defined]
+                _ConsumerGroupState as ConsumerGroupState,
+            )
 
         kwargs: dict[str, Any] = {}
         if states:
@@ -293,7 +290,7 @@ class KafkaAdminService:
     def _get_group_offsets(self, group_id: str) -> list[PartitionOffset]:
         """Get committed offsets for a consumer group with watermark data."""
         from confluent_kafka import ConsumerGroupTopicPartitions, TopicPartition
-        from confluent_kafka.admin import OffsetSpec
+        from confluent_kafka.admin import OffsetSpec  # type: ignore[attr-defined]
 
         try:
             req = ConsumerGroupTopicPartitions(group_id)

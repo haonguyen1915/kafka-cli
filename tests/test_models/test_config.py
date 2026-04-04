@@ -1,6 +1,6 @@
 """Tests for config models."""
 
-from kafka_cli.models.config import AuthConfig, Cluster, Config, DefaultContext, Organization
+from kafka_cli.models.config import AuthConfig, Cluster, Config, DefaultContext
 
 
 def test_config_empty():

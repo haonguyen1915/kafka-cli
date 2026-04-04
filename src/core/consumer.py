@@ -5,7 +5,6 @@ from __future__ import annotations
 import uuid
 from collections.abc import Generator
 from datetime import datetime, timezone
-from typing import Any
 
 from kafka_cli.core.client import KafkaClientFactory
 from kafka_cli.models.message import ConsumedMessage, MessageHeader
@@ -100,7 +99,9 @@ class ConsumerService:
                 if raw_values:
                     value_str = msg.value().decode("latin-1") if msg.value() else None
                 else:
-                    value_str = msg.value().decode("utf-8", errors="replace") if msg.value() else None
+                    value_str = (
+                        msg.value().decode("utf-8", errors="replace") if msg.value() else None
+                    )
 
                 yield ConsumedMessage(
                     topic=msg.topic(),

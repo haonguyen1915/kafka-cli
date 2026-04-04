@@ -1,6 +1,10 @@
 """Tests for validators."""
 
-from kafka_cli.utils.validators import validate_bootstrap_servers, validate_group_id, validate_topic_name
+from kafka_cli.utils.validators import (
+    validate_bootstrap_servers,
+    validate_group_id,
+    validate_topic_name,
+)
 
 
 def test_validate_bootstrap_servers_valid():

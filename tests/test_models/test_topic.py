@@ -19,7 +19,12 @@ def test_topic_detail():
             PartitionInfo(id=1, leader=2, replicas=[1, 2], isr=[1, 2]),
         ],
         configs=[
-            TopicConfigEntry(name="retention.ms", value="604800000", source="DYNAMIC_TOPIC_CONFIG", is_default=False),
+            TopicConfigEntry(
+                name="retention.ms",
+                value="604800000",
+                source="DYNAMIC_TOPIC_CONFIG",
+                is_default=False,
+            ),
         ],
     )
     assert detail.partition_count == 2

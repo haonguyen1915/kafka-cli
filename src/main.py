@@ -5,7 +5,6 @@ from __future__ import annotations
 import sys
 
 import typer
-
 from kafka_cli import __version__
 
 app = typer.Typer(
@@ -46,14 +45,14 @@ def main(
 
 # ─── Register sub-commands ───────────────────────────────────────────────────
 
-from kafka_cli.commands.cluster import app as cluster_app
-from kafka_cli.commands.config import app as config_app
-from kafka_cli.commands.consume import app as consume_app
-from kafka_cli.commands.group import app as group_app
-from kafka_cli.commands.history import app as history_app
-from kafka_cli.commands.produce import produce_command
-from kafka_cli.commands.schema import app as schema_app
-from kafka_cli.commands.topic import app as topic_app
+from kafka_cli.commands.cluster import app as cluster_app  # noqa: E402
+from kafka_cli.commands.config import app as config_app  # noqa: E402
+from kafka_cli.commands.consume import app as consume_app  # noqa: E402
+from kafka_cli.commands.group import app as group_app  # noqa: E402
+from kafka_cli.commands.history import app as history_app  # noqa: E402
+from kafka_cli.commands.produce import produce_command  # noqa: E402
+from kafka_cli.commands.schema import app as schema_app  # noqa: E402
+from kafka_cli.commands.topic import app as topic_app  # noqa: E402
 
 app.add_typer(config_app, name="config", help="Manage cluster configurations.")
 app.add_typer(cluster_app, name="cluster", help="Cluster info and health.")
@@ -68,6 +67,6 @@ app.command("produce")(produce_command)
 
 # ─── Init command (top-level) ────────────────────────────────────────────────
 
-from kafka_cli.commands.init import init_command
+from kafka_cli.commands.init import init_command  # noqa: E402
 
 app.command("init", help="Interactive setup wizard.")(init_command)

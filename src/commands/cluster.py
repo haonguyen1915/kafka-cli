@@ -2,12 +2,8 @@
 
 from __future__ import annotations
 
-import json
-from typing import Optional
-
 import typer
-
-from kafka_cli.core.client import KafkaClientFactory, KafkaConnectionError
+from kafka_cli.core.client import KafkaClientFactory
 from kafka_cli.core.context import ConfigurationError
 from kafka_cli.ui import error
 
@@ -24,8 +20,8 @@ def _get_factory(org: str | None, cluster: str | None) -> KafkaClientFactory:
 
 @app.command("info")
 def cluster_info(
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
     output: str = typer.Option("table", "--output", "-O"),
 ) -> None:
     """Show cluster metadata."""
@@ -49,8 +45,8 @@ def cluster_info(
 
 @app.command("health")
 def cluster_health(
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
 ) -> None:
     """Check broker health."""
     from kafka_cli.core.admin_client import KafkaAdminService
@@ -70,8 +66,8 @@ def cluster_health(
 
 @app.command("brokers")
 def cluster_brokers(
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
     output: str = typer.Option("table", "--output", "-O"),
 ) -> None:
     """List all brokers."""

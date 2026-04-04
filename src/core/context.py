@@ -33,9 +33,7 @@ def get_current_context(
     config = load_config()
 
     if not config.organizations:
-        raise ConfigurationError(
-            "No organizations configured. Run 'kafka init' to set up."
-        )
+        raise ConfigurationError("No organizations configured. Run 'kafka init' to set up.")
 
     # Determine organization
     org_id = org_override or (config.default.organization if config.default else None)
@@ -45,9 +43,7 @@ def get_current_context(
         )
     if org_id not in config.organizations:
         available = ", ".join(config.organizations.keys())
-        raise ConfigurationError(
-            f"Organization '{org_id}' not found. Available: {available}"
-        )
+        raise ConfigurationError(f"Organization '{org_id}' not found. Available: {available}")
 
     org = config.organizations[org_id]
 
@@ -83,9 +79,7 @@ def set_current_context(config: Config, org_id: str, cluster_name: str) -> None:
     if org_id not in config.organizations:
         raise ConfigurationError(f"Organization '{org_id}' not found.")
     if cluster_name not in config.organizations[org_id].clusters:
-        raise ConfigurationError(
-            f"Cluster '{cluster_name}' not found in '{org_id}'."
-        )
+        raise ConfigurationError(f"Cluster '{cluster_name}' not found in '{org_id}'.")
 
     config.default = DefaultContext(organization=org_id, cluster=cluster_name)
     save_config(config)

@@ -6,10 +6,16 @@
     <strong>Topics &middot; Consumer Groups &middot; Messages &middot; Schema Registry &middot; Multi-Cluster</strong>
   </p>
   <p align="center">
+    <a href="https://pypi.org/project/kafka-util/"><img src="https://img.shields.io/pypi/v/kafka-util?color=blue" alt="PyPI version"></a>
+    <a href="https://pypi.org/project/kafka-util/"><img src="https://img.shields.io/pypi/pyversions/kafka-util" alt="Python versions"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/pypi/l/kafka-util" alt="License"></a>
+  </p>
+  <p align="center">
     <a href="#installation">Installation</a> &middot;
     <a href="#quick-start">Quick Start</a> &middot;
     <a href="#commands">Commands</a> &middot;
-    <a href="docs/EXAMPLES.md">Examples</a>
+    <a href="docs/EXAMPLES.md">Examples</a> &middot;
+    <a href="CHANGELOG.md">Changelog</a>
   </p>
 </p>
 
@@ -299,50 +305,53 @@ See [Configuration Guide](docs/CONFIGURATION.md) for the full schema reference.
 # Clone and install
 git clone https://github.com/haonguyen1915/kafka-cli.git
 cd kafka-cli
-poetry install
+poetry install          # or: pip install -e ".[dev,all]"
 
 # Run tests
-pytest
+make test               # or: pytest
 
 # Run tests with coverage
-pytest --cov=src --cov-report=html
+make test-cov           # or: pytest --cov=src --cov-report=html
 
 # Lint & format
-ruff check src/ tests/
-ruff format src/ tests/
+make lint               # ruff check + mypy
+make format             # ruff fix + format
 
-# Type check
-mypy src/
+# Build & publish
+make build
+make publish
 ```
 
 ## Project Structure
 
 ```
-src/
-  main.py              # Typer app entry point & command registration
+src/                       # → maps to kafka_cli package
+  __init__.py              # Package metadata & version
+  __main__.py              # python -m kafka_cli support
+  main.py                  # Typer app entry point & command registration
   commands/
-    init.py            # kafka init — setup wizard
-    config.py          # kafka config — configuration management
-    cluster.py         # kafka cluster — cluster operations
-    topic.py           # kafka topic — topic management
-    group.py           # kafka group — consumer group management
-    produce.py         # kafka produce — message production
-    consume.py         # kafka consume — message consumption
-    schema.py          # kafka schema — Schema Registry operations
-    history.py         # kafka history — command history
+    init.py                # kafka init — setup wizard
+    config.py              # kafka config — configuration management
+    cluster.py             # kafka cluster — cluster operations
+    topic.py               # kafka topic — topic management
+    group.py               # kafka group — consumer group management
+    produce.py             # kafka produce — message production
+    consume.py             # kafka consume — message consumption
+    schema.py              # kafka schema — Schema Registry operations
+    history.py             # kafka history — command history
   core/
-    client.py          # KafkaClientFactory — connection management
-    admin_client.py    # Admin operations (topics, groups, ACLs)
-    producer.py        # Producer wrapper
-    consumer.py        # Consumer wrapper
-    config.py          # Config load/save (~/.kafka-cli/)
-    context.py         # Current org/cluster context
-    schema_registry.py # Schema Registry HTTP client
-    history.py         # Command history tracking
-  models/              # Pydantic data models
-  serializers/         # String, JSON, Avro, Protobuf (de)serializers
-  ui/                  # Rich console, interactive prompts, table formatting
-  utils/               # Validators, formatters, clipboard helpers
+    client.py              # KafkaClientFactory — connection management
+    admin_client.py        # Admin operations (topics, groups, ACLs)
+    producer.py            # Producer wrapper
+    consumer.py            # Consumer wrapper
+    config.py              # Config load/save (~/.kafka-cli/)
+    context.py             # Current org/cluster context
+    schema_registry.py     # Schema Registry HTTP client
+    history.py             # Command history tracking
+  models/                  # Pydantic data models
+  serializers/             # String, JSON, Avro, Protobuf (de)serializers
+  ui/                      # Rich console, interactive prompts, table formatting
+  utils/                   # Validators, formatters, clipboard helpers
 ```
 
 ## Documentation
@@ -355,6 +364,7 @@ src/
 | [Schema Registry](docs/SCHEMA_REGISTRY.md) | Avro, JSON Schema, Protobuf workflows |
 | [Examples](docs/EXAMPLES.md) | Real-world usage examples |
 | [Project Structure](docs/PROJECT_STRUCTURE.md) | Architecture and module details |
+| [Changelog](CHANGELOG.md) | Version history and release notes |
 
 ## Built With
 

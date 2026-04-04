@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Optional
 
 import typer
-
 from kafka_cli.core.client import KafkaClientFactory, KafkaOperationError
 from kafka_cli.core.context import ConfigurationError
 from kafka_cli.ui import console, error, info, success
@@ -47,19 +45,31 @@ def _select_topic(factory: KafkaClientFactory) -> str:
 
 
 def produce_command(
-    topic: Optional[str] = typer.Argument(None, help="Target topic"),
-    value: Optional[str] = typer.Option(None, "--value", "-V", help="Message value"),
-    key: Optional[str] = typer.Option(None, "--key", "-k", help="Message key"),
-    header: Optional[list[str]] = typer.Option(None, "--header", "-H", help="Header KEY:VALUE"),
-    partition: Optional[int] = typer.Option(None, "--partition", "-p", help="Target partition"),
-    file: Optional[Path] = typer.Option(None, "--file", "-f", help="JSONL file to send"),
-    key_field: Optional[str] = typer.Option(None, "--key-field", help="JSON field for key (with --file)"),
-    rate: Optional[int] = typer.Option(None, "--rate", help="Messages per second (with --file)"),
+    topic: str | None = typer.Argument(None, help="Target topic"),
+    value: str | None = typer.Option(None, "--value", "-V", help="Message value"),
+    key: str | None = typer.Option(None, "--key", "-k", help="Message key"),
+    header: list[str] | None = typer.Option(None, "--header", "-H", help="Header KEY:VALUE"),
+    partition: int | None = typer.Option(None, "--partition", "-p", help="Target partition"),
+    file: Path | None = typer.Option(None, "--file", "-f", help="JSONL file to send"),
+    key_field: str | None = typer.Option(
+        None,
+        "--key-field",
+        help="JSON field for key (with --file)",
+    ),
+    rate: int | None = typer.Option(None, "--rate", help="Messages per second (with --file)"),
     acks: str = typer.Option("all", "--acks", help="Acks: all, 0, 1"),
-    use_avro: bool = typer.Option(False, "--use-avro", help="Serialize values as Avro (Schema Registry)"),
-    schema_subject: Optional[str] = typer.Option(None, "--schema-subject", help="Schema subject for Avro serialization"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    use_avro: bool = typer.Option(
+        False,
+        "--use-avro",
+        help="Serialize values as Avro (Schema Registry)",
+    ),
+    schema_subject: str | None = typer.Option(
+        None,
+        "--schema-subject",
+        help="Schema subject for Avro serialization",
+    ),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
 ) -> None:
     """Produce messages to a Kafka topic."""
     import json
@@ -87,6 +97,7 @@ def produce_command(
         cmd += f" --schema-subject {schema_subject}"
     try:
         from kafka_cli.core.history import replace_last_command
+
         replace_last_command(cmd)
     except Exception:
         pass
@@ -150,7 +161,7 @@ def produce_command(
             console.print(f"  Topic:  [bold]{topic}[/bold]")
             console.print(f"  File:   {file}")
             if avro_enabled:
-                console.print(f"  Format: [dim]avro[/dim]")
+                console.print("  Format: [dim]avro[/dim]")
             console.print()
 
             report = producer.send_file(
@@ -194,9 +205,7 @@ def produce_command(
                 )
 
             if report.success:
-                success(
-                    f"Delivered to {report.topic}[{report.partition}] @ offset {report.offset}"
-                )
+                success(f"Delivered to {report.topic}[{report.partition}] @ offset {report.offset}")
             else:
                 error(f"Delivery failed: {report.error}")
                 raise typer.Exit(1)

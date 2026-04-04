@@ -28,12 +28,20 @@ def test_group_detail_total_lag():
         members=[],
         offsets=[
             PartitionOffset(
-                topic="t1", partition=0, first_offset=0,
-                current_offset=100, end_offset=200, lag=100,
+                topic="t1",
+                partition=0,
+                first_offset=0,
+                current_offset=100,
+                end_offset=200,
+                lag=100,
             ),
             PartitionOffset(
-                topic="t1", partition=1, first_offset=10,
-                current_offset=50, end_offset=80, lag=30,
+                topic="t1",
+                partition=1,
+                first_offset=10,
+                current_offset=50,
+                end_offset=80,
+                lag=30,
             ),
         ],
     )
@@ -53,7 +61,11 @@ def test_group_detail_no_offsets():
 
 def test_partition_offset_first_offset_default():
     po = PartitionOffset(
-        topic="t1", partition=0, current_offset=10, end_offset=20, lag=10,
+        topic="t1",
+        partition=0,
+        current_offset=10,
+        end_offset=20,
+        lag=10,
     )
     assert po.first_offset == 0
 
@@ -82,12 +94,20 @@ def test_topic_summaries_single_topic():
         members=[],
         offsets=[
             PartitionOffset(
-                topic="t1", partition=0, first_offset=0,
-                current_offset=100, end_offset=200, lag=100,
+                topic="t1",
+                partition=0,
+                first_offset=0,
+                current_offset=100,
+                end_offset=200,
+                lag=100,
             ),
             PartitionOffset(
-                topic="t1", partition=1, first_offset=5,
-                current_offset=50, end_offset=80, lag=30,
+                topic="t1",
+                partition=1,
+                first_offset=5,
+                current_offset=50,
+                end_offset=80,
+                lag=30,
             ),
         ],
     )
@@ -111,16 +131,28 @@ def test_topic_summaries_multiple_topics():
         members=[],
         offsets=[
             PartitionOffset(
-                topic="orders", partition=0, first_offset=10,
-                current_offset=90, end_offset=100, lag=10,
+                topic="orders",
+                partition=0,
+                first_offset=10,
+                current_offset=90,
+                end_offset=100,
+                lag=10,
             ),
             PartitionOffset(
-                topic="orders", partition=1, first_offset=20,
-                current_offset=70, end_offset=80, lag=10,
+                topic="orders",
+                partition=1,
+                first_offset=20,
+                current_offset=70,
+                end_offset=80,
+                lag=10,
             ),
             PartitionOffset(
-                topic="events", partition=0, first_offset=0,
-                current_offset=500, end_offset=600, lag=100,
+                topic="events",
+                partition=0,
+                first_offset=0,
+                current_offset=500,
+                end_offset=600,
+                lag=100,
             ),
         ],
     )

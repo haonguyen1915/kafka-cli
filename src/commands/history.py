@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import typer
-
 from kafka_cli.ui import info, success
 
 app = typer.Typer(invoke_without_command=True)
@@ -33,7 +30,7 @@ def history_default(
 
 @app.command("open")
 def history_open(
-    editor: Optional[str] = typer.Option(None, "--editor", "-e", help="Editor: vim, nano, code"),
+    editor: str | None = typer.Option(None, "--editor", "-e", help="Editor: vim, nano, code"),
 ) -> None:
     """Open history file in an editor."""
     import os
@@ -62,6 +59,7 @@ def history_open(
         available = [(label, cmd) for label, cmd in editors if shutil.which(cmd)]
         if not available:
             from kafka_cli.ui import error
+
             error("No editor found. Install vim, nano, or code, or set $EDITOR.")
             raise typer.Exit(1)
 
@@ -76,6 +74,7 @@ def history_open(
     # Record resolved command
     try:
         from kafka_cli.core.history import replace_last_command
+
         replace_last_command(f"kafka history open --editor {editor}")
     except Exception:
         pass
@@ -84,10 +83,12 @@ def history_open(
         subprocess.run([editor, str(HISTORY_FILE)], check=True)
     except FileNotFoundError:
         from kafka_cli.ui import error
+
         error(f"Editor '{editor}' not found. Install it or use --editor to pick another.")
         raise typer.Exit(1)
     except subprocess.CalledProcessError as e:
         from kafka_cli.ui import error
+
         error(f"Editor exited with error: {e}")
         raise typer.Exit(1)
 

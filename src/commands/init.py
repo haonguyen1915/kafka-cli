@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import typer
-
 from kafka_cli.core.config import config_exists, load_config, save_config
 from kafka_cli.core.context import set_current_context
 from kafka_cli.models.config import AuthConfig, Cluster, Config, Organization, SchemaRegistryConfig
@@ -119,9 +118,7 @@ def init_command() -> None:
             from kafka_cli.models.config import SchemaRegistryAuth
 
             sr_pass = password_input("Schema Registry password:") or ""
-            schema_registry.auth = SchemaRegistryAuth(
-                username=sr_user, password=sr_pass
-            )
+            schema_registry.auth = SchemaRegistryAuth(username=sr_user, password=sr_pass)
 
     # Build cluster config
     cluster = Cluster(

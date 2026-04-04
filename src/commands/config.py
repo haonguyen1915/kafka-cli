@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import typer
-
 from kafka_cli.core.config import load_config, save_config
 from kafka_cli.core.context import ConfigurationError, get_current_context, set_current_context
-from kafka_cli.ui import console, error, info, print_detail, print_header, success
+from kafka_cli.ui import error, info, print_detail, print_header, success
 from kafka_cli.ui.prompts import confirm, select_from_list
 from kafka_cli.ui.tables import print_config_table
 
@@ -27,8 +24,8 @@ def config_list() -> None:
 
 @app.command("use")
 def config_use(
-    org: Optional[str] = typer.Argument(None, help="Organization ID"),
-    cluster: Optional[str] = typer.Argument(None, help="Cluster name"),
+    org: str | None = typer.Argument(None, help="Organization ID"),
+    cluster: str | None = typer.Argument(None, help="Cluster name"),
 ) -> None:
     """Switch active organization and cluster."""
     config = load_config()
@@ -91,8 +88,8 @@ def config_current() -> None:
 
 @app.command("delete")
 def config_delete(
-    org: Optional[str] = typer.Argument(None, help="Organization ID"),
-    cluster: Optional[str] = typer.Argument(None, help="Cluster name"),
+    org: str | None = typer.Argument(None, help="Organization ID"),
+    cluster: str | None = typer.Argument(None, help="Cluster name"),
     yes: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation"),
 ) -> None:
     """Remove a cluster configuration."""
@@ -131,6 +128,7 @@ def config_delete(
     # Record resolved command
     try:
         from kafka_cli.core.history import replace_last_command
+
         replace_last_command(f"kafka config delete {org} {cluster}")
     except Exception:
         pass
@@ -162,8 +160,8 @@ def config_delete(
 
 @app.command("test")
 def config_test(
-    org: Optional[str] = typer.Option(None, "--org", "-o", help="Override organization"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c", help="Override cluster"),
+    org: str | None = typer.Option(None, "--org", "-o", help="Override organization"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c", help="Override cluster"),
 ) -> None:
     """Test connection to the current or specified cluster."""
     from kafka_cli.core.client import KafkaClientFactory

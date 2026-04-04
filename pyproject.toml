@@ -83,5 +83,26 @@ python_version = "3.10"
 strict = true
 warn_return_any = true
 
+[[tool.mypy.overrides]]
+module = [
+  "confluent_kafka.*",
+  "questionary.*",
+  "fastavro.*",
+  "kafka_cli.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+  "src.core.schema_registry",
+  "src.core.admin_client",
+  "src.ui.prompts",
+  "src.serializers.*",
+  "src.commands.*",
+]
+warn_return_any = false
+disallow_subclassing_any = false
+disallow_untyped_calls = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

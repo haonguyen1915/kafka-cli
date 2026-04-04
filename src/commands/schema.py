@@ -4,17 +4,15 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 import typer
-from rich.syntax import Syntax
-from rich.table import Table
-
 from kafka_cli.core.client import KafkaClientFactory
 from kafka_cli.core.context import ConfigurationError
 from kafka_cli.core.schema_registry import SchemaRegistryClient, SchemaRegistryError
 from kafka_cli.ui import console, error, info, success, warning
 from kafka_cli.ui.console import print_detail, print_header
+from rich.syntax import Syntax
+from rich.table import Table
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -87,11 +85,16 @@ def _select_subject(registry: SchemaRegistryClient) -> str:
 
 @app.command("list")
 def schema_list(
-    filter: Optional[str] = typer.Option(None, "--filter", "-f", help="Filter subjects (substring match)"),
+    filter: str | None = typer.Option(
+        None,
+        "--filter",
+        "-f",
+        help="Filter subjects (substring match)",
+    ),
     deleted: bool = typer.Option(False, "--deleted", help="Include soft-deleted subjects"),
     output: str = typer.Option("table", "--output", "-O", help="Output format: table, json"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
 ) -> None:
     """List all subjects in Schema Registry."""
     factory = _get_factory(org, cluster)
@@ -128,11 +131,16 @@ def schema_list(
 
 @app.command("get")
 def schema_get(
-    subject: Optional[str] = typer.Argument(None, help="Subject name"),
-    version: str = typer.Option("latest", "--version", "-V", help="Schema version (number or 'latest')"),
+    subject: str | None = typer.Argument(None, help="Subject name"),
+    version: str = typer.Option(
+        "latest",
+        "--version",
+        "-V",
+        help="Schema version (number or 'latest')",
+    ),
     output: str = typer.Option("table", "--output", "-O", help="Output format: table, json"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
 ) -> None:
     """Get schema for a subject."""
     factory = _get_factory(org, cluster)
@@ -173,10 +181,10 @@ def schema_get(
 
 @app.command("versions")
 def schema_versions(
-    subject: Optional[str] = typer.Argument(None, help="Subject name"),
+    subject: str | None = typer.Argument(None, help="Subject name"),
     output: str = typer.Option("table", "--output", "-O", help="Output format: table, json"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
 ) -> None:
     """List all versions for a subject."""
     factory = _get_factory(org, cluster)
@@ -216,12 +224,12 @@ def schema_versions(
 
 @app.command("delete")
 def schema_delete(
-    subject: Optional[str] = typer.Argument(None, help="Subject name"),
+    subject: str | None = typer.Argument(None, help="Subject name"),
     permanent: bool = typer.Option(False, "--permanent", help="Hard delete (permanent)"),
-    version: Optional[str] = typer.Option(None, "--version", "-V", help="Delete specific version"),
+    version: str | None = typer.Option(None, "--version", "-V", help="Delete specific version"),
     yes: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
 ) -> None:
     """Delete a subject or a specific version."""
     from kafka_cli.ui.prompts import confirm as prompt_confirm
@@ -264,11 +272,11 @@ def schema_delete(
 
 @app.command("test")
 def schema_test(
-    subject: Optional[str] = typer.Argument(None, help="Subject name"),
+    subject: str | None = typer.Argument(None, help="Subject name"),
     file: Path = typer.Option(..., "--file", "-f", help="Path to schema file (JSON)"),
     version: str = typer.Option("latest", "--version", "-V", help="Version to test against"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
 ) -> None:
     """Test schema compatibility against a subject."""
     factory = _get_factory(org, cluster)
@@ -311,15 +319,15 @@ def schema_test(
 
 @app.command("config")
 def schema_config(
-    subject: Optional[str] = typer.Option(None, "--subject", "-s", help="Subject (omit for global)"),
-    level: Optional[str] = typer.Option(
+    subject: str | None = typer.Option(None, "--subject", "-s", help="Subject (omit for global)"),
+    level: str | None = typer.Option(
         None,
         "--level",
         "-l",
         help="Set compatibility level: BACKWARD, FORWARD, FULL, NONE, etc.",
     ),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
 ) -> None:
     """Get or set Schema Registry compatibility level."""
     factory = _get_factory(org, cluster)

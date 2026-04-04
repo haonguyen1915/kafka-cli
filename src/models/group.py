@@ -77,9 +77,7 @@ class ConsumerGroupDetail(BaseModel):
                     first_offset=min(p.first_offset for p in parts),
                     current_offset=sum(p.current_offset for p in parts),
                     end_offset=sum(p.end_offset for p in parts),
-                    message_count=sum(
-                        p.end_offset - p.first_offset for p in parts
-                    ),
+                    message_count=sum(p.end_offset - p.first_offset for p in parts),
                     lag=sum(p.lag for p in parts),
                 )
             )

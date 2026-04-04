@@ -129,16 +129,12 @@ class SchemaRegistryClient:
             params["permanent"] = "true"
         return self._request("DELETE", f"/subjects/{subject}", params=params)
 
-    def delete_version(
-        self, subject: str, version: str | int, permanent: bool = False
-    ) -> Any:
+    def delete_version(self, subject: str, version: str | int, permanent: bool = False) -> Any:
         """Delete a specific version."""
         params: dict[str, str] = {}
         if permanent:
             params["permanent"] = "true"
-        return self._request(
-            "DELETE", f"/subjects/{subject}/versions/{version}", params=params
-        )
+        return self._request("DELETE", f"/subjects/{subject}/versions/{version}", params=params)
 
     # ─── Config ───────────────────────────────────────────────────────────────
 

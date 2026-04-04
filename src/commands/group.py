@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import typer
-
 from kafka_cli.core.client import KafkaClientFactory, KafkaOperationError
 from kafka_cli.core.context import ConfigurationError
 from kafka_cli.ui import console, error, info, success, warning
@@ -17,6 +14,7 @@ def _record(cmd: str) -> None:
     """Record resolved command to history (best-effort)."""
     try:
         from kafka_cli.core.history import replace_last_command
+
         replace_last_command(cmd)
     except Exception:
         pass
@@ -69,7 +67,10 @@ def _select_topic(factory: KafkaClientFactory) -> str:
 
 
 def _select_strategy() -> tuple[bool, bool, int | None, int | None]:
-    """Interactively select a reset strategy. Returns (to_earliest, to_latest, to_offset, shift_by)."""
+    """Interactively select a reset strategy.
+
+    Returns (to_earliest, to_latest, to_offset, shift_by).
+    """
     from kafka_cli.ui.prompts import select_from_list, text_input
 
     strategies = [
@@ -102,10 +103,10 @@ def _select_strategy() -> tuple[bool, bool, int | None, int | None]:
 
 @app.command("list")
 def group_list(
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
     output: str = typer.Option("table", "--output", "-O"),
-    state: Optional[str] = typer.Option(None, "--state", help="Filter by state"),
+    state: str | None = typer.Option(None, "--state", help="Filter by state"),
 ) -> None:
     """List consumer groups."""
     from kafka_cli.core.admin_client import KafkaAdminService
@@ -127,9 +128,9 @@ def group_list(
 
 @app.command("describe")
 def group_describe(
-    group_id: Optional[str] = typer.Argument(None, help="Consumer group ID"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    group_id: str | None = typer.Argument(None, help="Consumer group ID"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
     output: str = typer.Option("table", "--output", "-O"),
 ) -> None:
     """Show consumer group detail with member assignments and offsets."""
@@ -159,9 +160,9 @@ def group_describe(
 
 @app.command("delete")
 def group_delete(
-    group_id: Optional[str] = typer.Argument(None, help="Consumer group ID"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    group_id: str | None = typer.Argument(None, help="Consumer group ID"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
     yes: bool = typer.Option(False, "--yes", "-y"),
 ) -> None:
     """Delete a consumer group."""
@@ -194,14 +195,14 @@ def group_delete(
 
 @app.command("reset-offsets")
 def group_reset_offsets(
-    group_id: Optional[str] = typer.Argument(None, help="Consumer group ID"),
-    topic: Optional[str] = typer.Option(None, "--topic", "-t", help="Topic name"),
-    org: Optional[str] = typer.Option(None, "--org", "-o"),
-    cluster: Optional[str] = typer.Option(None, "--cluster", "-c"),
+    group_id: str | None = typer.Argument(None, help="Consumer group ID"),
+    topic: str | None = typer.Option(None, "--topic", "-t", help="Topic name"),
+    org: str | None = typer.Option(None, "--org", "-o"),
+    cluster: str | None = typer.Option(None, "--cluster", "-c"),
     to_earliest: bool = typer.Option(False, "--to-earliest"),
     to_latest: bool = typer.Option(False, "--to-latest"),
-    to_offset: Optional[int] = typer.Option(None, "--to-offset"),
-    shift_by: Optional[int] = typer.Option(None, "--shift-by"),
+    to_offset: int | None = typer.Option(None, "--to-offset"),
+    shift_by: int | None = typer.Option(None, "--shift-by"),
     execute: bool = typer.Option(False, "--execute", help="Apply changes (default is dry-run)"),
 ) -> None:
     """Reset consumer group offsets. Default is dry-run; use --execute to apply."""
@@ -258,8 +259,6 @@ def group_reset_offsets(
     _record(cmd)
 
     try:
-        from confluent_kafka import OFFSET_BEGINNING, OFFSET_END
-
         consumer = factory.create_consumer(
             group_id=group_id,
             **{"enable.auto.commit": "false"},

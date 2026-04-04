@@ -6,9 +6,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from kafka_cli.core.client import KafkaClientFactory, KafkaOperationError
+from kafka_cli.core.client import KafkaClientFactory
 from kafka_cli.models.message import DeliveryReport, ProduceReport
-from kafka_cli.ui import console, error, success
 
 
 class ProducerService:
@@ -57,8 +56,11 @@ class ProducerService:
 
         if "error" in delivery_result:
             return DeliveryReport(
-                topic=topic, partition=-1, offset=-1,
-                success=False, error=delivery_result["error"],
+                topic=topic,
+                partition=-1,
+                offset=-1,
+                success=False,
+                error=delivery_result["error"],
             )
         return DeliveryReport(
             topic=delivery_result.get("topic", topic),
@@ -103,8 +105,11 @@ class ProducerService:
 
         if "error" in delivery_result:
             return DeliveryReport(
-                topic=topic, partition=-1, offset=-1,
-                success=False, error=delivery_result["error"],
+                topic=topic,
+                partition=-1,
+                offset=-1,
+                success=False,
+                error=delivery_result["error"],
             )
         return DeliveryReport(
             topic=delivery_result.get("topic", topic),

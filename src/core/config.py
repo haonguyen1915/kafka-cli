@@ -7,7 +7,6 @@ import re
 from pathlib import Path
 
 import yaml
-
 from kafka_cli.models.config import Config
 
 CONFIG_DIR = Path.home() / ".kafka-cli"
