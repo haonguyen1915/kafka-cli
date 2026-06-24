@@ -21,6 +21,34 @@
 
 ---
 
+## Table of Contents
+
+- [Why Kafka CLI?](#why-kafka-cli)
+- [Installation](#installation)
+  - [From Source](#from-source)
+- [Quick Start](#quick-start)
+- [Commands](#commands)
+  - [`kafka init`](#kafka-init)
+  - [`kafka config`](#kafka-config)
+  - [`kafka cluster`](#kafka-cluster)
+  - [`kafka topic`](#kafka-topic)
+  - [`kafka group`](#kafka-group)
+  - [`kafka produce`](#kafka-produce)
+  - [`kafka consume`](#kafka-consume)
+  - [`kafka schema`](#kafka-schema)
+  - [`kafka history`](#kafka-history)
+  - [Global Flags](#global-flags)
+- [Multi-Cluster Workflow](#multi-cluster-workflow)
+- [Authentication](#authentication)
+- [Configuration](#configuration)
+- [Development](#development)
+- [Project Structure](#project-structure)
+- [Documentation](#documentation)
+- [Built With](#built-with)
+- [License](#license)
+
+---
+
 ## Why Kafka CLI?
 
 - **Multi-cluster management** — organize clusters by organization, switch contexts in one command
@@ -83,8 +111,8 @@ kafka topic create my-topic --partitions 6 --replication 3
 # 5. Produce a message
 kafka produce my-topic --message "hello world"
 
-# 6. Consume messages
-kafka consume my-topic --from-beginning --limit 10
+# 6. Consume messages (shows the last 100 per partition by default)
+kafka consume my-topic
 ```
 
 ## Commands
@@ -182,15 +210,43 @@ Supports custom headers (`--header KEY:VALUE`), partition targeting, and Avro se
 
 Read messages from a topic.
 
+By default it shows the **last 100 messages per partition**, grouped by partition,
+then exits — handy for inspecting a topic (e.g. a DLQ) that has data but no live traffic.
+
 ```bash
-kafka consume my-topic                                # Live tail (latest)
-kafka consume my-topic --from-beginning --limit 10    # First 10 messages
-kafka consume my-topic --group my-reader              # With consumer group
+kafka consume                                         # Pick topic interactively
+kafka consume --interactive                           # Prompt for every option
+kafka consume my-topic                                # Last 100/partition (default)
+kafka consume my-topic --tail 20                      # Last 20/partition
+kafka consume my-topic --from-beginning               # Every message from the start
+kafka consume my-topic --limit 50                     # Cap total messages at 50
+kafka consume my-topic --latest                       # Only new messages from now on
 kafka consume my-topic --follow                       # Continuous (like tail -f)
+kafka consume my-topic --group my-reader              # With consumer group
 kafka consume my-topic --output json                  # JSON output for piping
 kafka consume my-topic --output raw                   # Values only
-kafka consume my-topic --schema-registry              # Auto-deserialize Avro
+kafka consume my-topic --dump out.json                # Write to a file (JSON array)
+kafka consume my-topic --use-avro                     # Auto-deserialize Avro
 ```
+
+| Flag | Short | Description |
+| --- | --- | --- |
+| `--interactive` | `-i` | Prompt for every option interactively |
+| `--tail` | `-n` | Messages to read back per partition (default 100, the default mode) |
+| `--from-beginning` | `-b` | Read every message from the earliest offset |
+| `--latest` | | Only read new messages produced from now on |
+| `--limit` | `-l` | Hard cap on total messages (any mode) |
+| `--follow` | `-f` | Keep consuming, like `tail -f` |
+| `--dump` | `-d` | Write consumed messages to a file as a JSON array |
+| `--output` | `-O` | Output format: `table` (default), `json`, `raw` |
+| `--group` | `-g` | Consume using a specific consumer group ID |
+| `--use-avro` | | Deserialize values as Avro via Schema Registry |
+
+Notes:
+
+- `--from-beginning` and `--latest` are mutually exclusive.
+- Grouped-by-partition display applies to the default tail mode; `--follow`,
+  `--from-beginning`, and `--latest` stream messages as they arrive.
 
 ---
 
