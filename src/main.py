@@ -47,7 +47,7 @@ def main(
 
 from kafka_cli.commands.cluster import app as cluster_app  # noqa: E402
 from kafka_cli.commands.config import app as config_app  # noqa: E402
-from kafka_cli.commands.consume import app as consume_app  # noqa: E402
+from kafka_cli.commands.consume import consume_command  # noqa: E402
 from kafka_cli.commands.group import app as group_app  # noqa: E402
 from kafka_cli.commands.history import app as history_app  # noqa: E402
 from kafka_cli.commands.produce import produce_command  # noqa: E402
@@ -58,11 +58,11 @@ app.add_typer(config_app, name="config", help="Manage cluster configurations.")
 app.add_typer(cluster_app, name="cluster", help="Cluster info and health.")
 app.add_typer(topic_app, name="topic", help="Topic management.")
 app.add_typer(group_app, name="group", help="Consumer group management.")
-app.add_typer(consume_app, name="consume", help="Consume messages from topics.")
 app.add_typer(schema_app, name="schema", help="Schema Registry management.")
 app.add_typer(history_app, name="history", help="Command history.")
 
 app.command("produce")(produce_command)
+app.command("consume", help="Consume messages from a topic.")(consume_command)
 
 
 # ─── Init command (top-level) ────────────────────────────────────────────────
